@@ -5,7 +5,6 @@
  * File Name: eeprom.h
  *
  * Description: Header file for the External EEPROM Memory
- * Based on Mohamed Tarek course material.
  *
  *******************************************************************************/
 

@@ -5,7 +5,6 @@
  * File Name: eeprom.c
  *
  * Description: Source file for the External EEPROM Memory
- * Based on Mohamed Tarek course material.
  *
  *******************************************************************************/
 #include "eeprom.h"

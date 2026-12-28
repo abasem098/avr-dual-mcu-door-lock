@@ -5,7 +5,6 @@
  * File Name: twi.c
  *
  * Description: Source file for the TWI(I2C) AVR driver
- * Based on Mohamed Tarek course material.
  *
  *******************************************************************************/
 

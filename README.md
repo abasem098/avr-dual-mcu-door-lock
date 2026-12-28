@@ -49,7 +49,3 @@ The sensor model also requires `PIRSensorTEP.hex` from its installed Proteus lib
 The project was demonstrated in Proteus and on physical hardware during development. A fresh functional run of the packaged binaries in Proteus and on hardware is pending.
 
 The current firmware builds with AVR-GCC 7.3.0 at 16 MHz. The Debug build emits warnings about delay accuracy and missing function declarations in peripheral modules.
-
-## Acknowledgments
-
-The TWI and EEPROM implementations, shared GPIO interface and types, and keypad interface draw on Mohamed Tarek course material. The Timer driver is credited to Claude.

@@ -1,6 +1,5 @@
 /*
  * File: timer.h
- * Author: Claude
  * Description: General timer driver for ATmega32 microcontroller
  */
 
