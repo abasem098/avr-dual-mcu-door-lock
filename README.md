@@ -1,26 +1,55 @@
-# Dual-MCU door lock
+# Door Lock System
 
-Two ATmega32s share the door state over UART. The HMI takes four keypad digits and displays status. Control compares the digits in RAM, writes enrollment data to a 24C16 EEPROM over TWI, drives the DC motor using PWM, reads a PIR sensor, and controls the buzzer.
+An embedded C door-lock system built around two ATmega32 microcontrollers. A keypad and LCD handle user interaction while a separate controller manages password verification, motor movement, motion sensing, and the alarm.
+
+**ATmega32 · Embedded C · 16 MHz · Proteus**
+
+## How it works
+
+The HMI collects a four-digit password and exchanges commands and door-state updates with the Control unit over UART at 9600 baud.
+
+| HMI controller | Control controller |
+| --- | --- |
+| Keypad input and user menu | Password verification |
+| Password entry and LCD messages | External EEPROM writes over I²C |
+| UART requests and status display | Motor direction, PWM, PIR input, and buzzer |
+
+The application supports password creation and change, a timed opening and closing sequence, a PIR check before closing, and an alarm after repeated incorrect attempts. Password creation runs at startup in the current implementation.
+
+## Hardware
+
+The hardware demonstration used a PDIP microcontroller on a breadboard connected to a TQFP microcontroller on an Eta32mini kit. Both operated at 16 MHz. The Proteus circuit includes a keypad, LCD, PIR sensor, 24C16 EEPROM, buzzer, and L293D motor driver.
 
 ## Build and run
 
-From this directory run `python build.py` with Python 3, AVR-GCC, avr-libc, avr-objcopy and avr-size on PATH. Each directory under `firmware/` is also an Eclipse AVR project. Import them separately. The verified command-line build used AVR-GCC 7.3.0, GNU99, -O0 and F_CPU=16000000UL. The Eclipse import/build has not been tested. The Debug configuration preserves the original optimization setting. avr-libc warns about delay accuracy at -O0. The HMI LCD module also warns about an undeclared itoa.
+Install Python 3 and an AVR toolchain with AVR-GCC, avr-libc, avr-objcopy, and avr-size on PATH. From the repository directory, run
 
-Open `sim/door-lock.pdsprj` in Proteus 8. The HMI and Control Program File properties point to their respective `../firmware/door-lock-*/Debug/door-lock-*.elf` files. Both simulated application MCUs are set to 16 MHz to match the firmware. The PIR model retains its own clock and requires PIRSensorTEP.hex at the model's configured Proteus DATA/LIBRARY path.
+```sh
+python build.py
+```
 
-## Evidence and demo checks
+Each controller gets an ELF and HEX under its own Debug directory. Import the HMI and Control firmware directories separately as AVR Eclipse projects.
 
-The original author reports simulation and a physical demonstration using a PDIP MCU on a breadboard connected to a TQFP MCU soldered to an Eta32mini kit. The hardware setup used 16 MHz. The oscillator/fuse settings, MCU-to-role mapping, exact flashed revision and individual outcomes remain unconfirmed. The current build uses a 30% opening duty command.
+Open [the Proteus circuit](sim/door-lock.pdsprj) in Proteus 8. Set each application ATmega32 to 16 MHz. The Program File paths are relative to the schematic directory.
 
-Both new targets compiled, linked and produced ELF/HEX. Both schematic MCU paths resolved during static checks. Runtime on this packaged circuit and physical testing of these binaries are unverified.
+| Controller | Program File |
+| --- | --- |
+| HMI | `../firmware/door-lock-hmi/Debug/door-lock-hmi.elf` |
+| Control | `../firmware/door-lock-control/Debug/door-lock-control.elf` |
 
-1. Start simulation, enter four digits and check that enrollment is acknowledged. Check the UART line for the configured 9600 baud.
-2. Choose + and enter the same digits. Observe opening motor direction and duty, hold PIR active during opening, then clear it and time closing.
-3. Enter two incorrect attempts. Measure alarm duration and buzzer deassertion. Repeat the lockout without resetting.
-4. Power-cycle with the same EEPROM and record whether enrollment is requested again. The current boot code requests enrollment.
+The sensor model also requires `PIRSensorTEP.hex` from its installed Proteus library. Update that component's firmware path if your installation differs.
 
-## Credits
+## Project layout
+
+- `firmware/` contains the application entry points, peripheral drivers, and configuration headers.
+- `sim/` contains the Proteus project.
+
+## Testing status
+
+The project was demonstrated in Proteus and on physical hardware during development. A fresh functional run of the packaged binaries in Proteus and on hardware is pending.
+
+The current firmware builds with AVR-GCC 7.3.0 at 16 MHz. The Debug build emits warnings about delay accuracy and missing function declarations in peripheral modules.
+
+## Acknowledgments
 
 The TWI and EEPROM implementations, shared GPIO interface and types, and keypad interface draw on Mohamed Tarek course material. The Timer driver is credited to Claude.
-
-Git ignores generated firmware, build intermediates, and machine-specific Proteus workspace files via the repository gitignore.
